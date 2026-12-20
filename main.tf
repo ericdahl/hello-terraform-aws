@@ -95,8 +95,12 @@ resource "aws_elb" "web" {
   }
 }
 
+data "aws_ssm_parameter" "amazon_linux_2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
 resource "aws_instance" "web" {
-  ami           = "ami-7172b611"
+  ami           = data.aws_ssm_parameter.amazon_linux_2023.value
   instance_type = "t2.micro"
   key_name      = "ec2-temp-2017-04-21"
   subnet_id     = aws_subnet.default.id
@@ -115,8 +119,8 @@ resource "aws_instance" "web" {
     inline = [
       "sudo yum update -y",
       "sudo yum install -y nginx",
-      "sudo chkconfig nginx on",
-      "sudo service nginx start",
+      "sudo systemctl enable nginx",
+      "sudo systemctl start nginx",
     ]
   }
 
